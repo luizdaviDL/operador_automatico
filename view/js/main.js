@@ -5,8 +5,8 @@ import { showButtonNext, hiddenSectionFilles, hiddenArrivalInput, hiddenInvoiceI
 import { ControllerJs } from '../controller/controller.js'
 
 
-const invoiceInput = document.getElementById('inputinvoice') //faturamento
-const arrivalInput = document.getElementById('inputarrival') //chegada
+const invoiceInput = document.getElementById('inputInvoiceValue') //faturamento
+const arrivalInput = document.getElementById('inputArrivalValue') //chegada
 
 const buttomNex = document.getElementById('btnNex')
 const inputPfs = document.getElementById('fileInput')
@@ -36,7 +36,7 @@ export function ArrivalInput() {
     })
 
     buttomNex.addEventListener('click', () => {
-       new ControllerJs().start(inputPfs, invoiceInput, arrivalInput);
+       new ControllerJs().start(inputPfs, invoiceInput.value, arrivalInput.value);
     })
 }
 
