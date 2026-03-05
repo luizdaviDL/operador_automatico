@@ -1,11 +1,10 @@
-import { showButtonNext, hiddenSectionFilles, hiddenArrivalInput, hiddenInvoiceInput,
-    showArrivalInput, showInvoiceInput, hidenInvoiceInput, hidenArrivalInput,hiddenButtonNext
+import { showButtonNext, hiddenSectionFilles,  showTripInput
  } from './visibilitys/visibility.js'
 
 import { ControllerJs } from '../controller/controller.js'
 
 
-const invoiceInput = document.getElementById('inputInvoiceValue') //faturamento
+const tripInput = document.getElementById('tripValue') //faturamento
 const arrivalInput = document.getElementById('inputArrivalValue') //chegada
 
 const buttomNex = document.getElementById('btnNex')
@@ -15,31 +14,35 @@ const inputPfs = document.getElementById('fileInput')
 
 inputPfs.addEventListener('change', () => {
     hiddenSectionFilles()
-    InvoiceInput()
+    handle_trip()
 })
 
-export function InvoiceInput() {
-    showInvoiceInput();
+export function handle_trip() {
+    showTripInput();
 
-    invoiceInput.addEventListener('input', () => {
+    tripInput.addEventListener('input', () => {
         showButtonNext()
     })
 }
 
-export function ArrivalInput() {
-    hiddenButtonNext();
-    hidenInvoiceInput();
-    showArrivalInput();
+export async function handle_to_controller() {
 
-    arrivalInput.addEventListener('input', ()=>{
-        showButtonNext();
-    })
-
-    buttomNex.addEventListener('click', () => {
-       new ControllerJs().start(inputPfs, invoiceInput.value, arrivalInput.value);
-    })
+    const response = await new ControllerJs().start(inputPfs, tripInput.value);
+    if (response.finded) {
+        openBrowser(response.filepath);
+    }
 }
 
 buttomNex.addEventListener('click', ()=>{
-    ArrivalInput();   
+    handle_to_controller();   
 })
+
+function openBrowser(response) {
+    if (!response || !response.pdf) {
+        console.error('PDF não encontrado na resposta');
+        return;
+    }
+    
+    const caminho = response.pdf.replace(/\\/g, '/');
+    window.open('file:///' + caminho, '_blank');
+}

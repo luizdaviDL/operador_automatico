@@ -2,21 +2,13 @@ import base64
 import fitz
 import re
 import pandas as pd
+import unicodedata
 from itertools import groupby
+
 
 # 🔥 Regex compilado uma única vez (mais rápido em grandes volumes)
 REGEX = {
-    "EMBARQUE": re.compile(r'NR EMB:\s*(\d+)'),
-    "VIAGEM": re.compile(r'Viagem NR\s*(\d+)'),
-    "NOTA FISCAL": re.compile(r'\n(\d+)-20'),
-    "COD CLIENTE": re.compile(r'Cod Cliente\s*(\d+)'),
-    "CLIENTE": re.compile(r'NOME/RAZÃO SOCIAL\s*(.+)'),
-    "ENDEREÇO": re.compile(r'ENDEREÇO\s*(.+)'),
-    "BAIRRO": re.compile(r'BAIRRO/DISTRITO\s*(.+)'),
-    "CIDADE": re.compile(r'MUNICÍPIO\s*(.+)'),
-    "Peso Bruto": re.compile(
-        r'PESO BRUTO[\s\S]*?(\d{1,3}(?:\.\d{3})*,\d+)\s*KG'
-    )
+    "Boarding": re.compile(r'Embarque\s+(\d+)')
 }
 
 def to_treatDecimal(valor):
@@ -29,33 +21,20 @@ def to_treatDecimal(valor):
     
     return valor
 
-def decodePDF(value):
+def decodePDF(value, string, filename):
     try:
-        pdf_data = base64.b64decode(value)
-
-        # 🔥 Mais eficiente que usar BytesIO + read()
+        pdf_data = base64.b64decode(value['data'])
         doc = fitz.open(stream=pdf_data, filetype="pdf")
+        text = "\n".join(page.get_text() for page in doc)
 
-        # 🔥 join é O(n) (evita O(n²) do +=)
-        texto = "\n".join(page.get_text() for page in doc)
-
-        dados = {}
-
-        for campo, pattern in REGEX.items():
-            match = pattern.search(texto)
-
-            if match:
-                valor = match.group(1).strip()
-
-                # 🔥 Ajusta apenas o Peso Bruto
-                if campo == "Peso Bruto":
-                    valor = to_treatDecimal(valor)
-
-                dados[campo] = valor
-            else:
-                dados[campo] = ""
-
-        return dados
+        if string in text:
+            return {
+                "finded": True,
+                "filename": filename,  # ← Nome do arquivo
+                "filepath": f"/caminho/completo/{filename}"  # ← Endereço
+            }
+        else:
+            return {"finded": False}
 
     except Exception as e:
         return {"erro": str(e)}
@@ -63,33 +42,93 @@ def decodePDF(value):
     
     
 def group_by_client(records):
-        """
-        Sort records alphabetically by CLIENT
-        and group them together.
-        """
+    """
+    Group dynamically by relevant client name.
+    """
 
-        if not records:
-            return pd.DataFrame()
+    if not records:
+        return pd.DataFrame()
 
-        # O(n log n)
-        records_sorted = sorted(
-            records,
-            key=lambda x: x.get("CLIENT", "").lower()
+    # Create dynamic key
+    for record in records:
+        record["_CLIENT_KEY"] = normalize_client_name(
+            record.get("CLIENT", "")
         )
 
-        # O(n)
-        grouped_data = []
+    # Sort by dynamic key
+    records_sorted = sorted(
+        records,
+        key=lambda x: x["_CLIENT_KEY"]
+    )
 
-        for client, items in groupby(
-            records_sorted,
-            key=lambda x: x.get("CLIENT", "").lower()
-        ):
-            for item in items:
-                grouped_data.append(item)
+    grouped_data = []
 
-        df = pd.DataFrame(grouped_data)
+    for key, items in groupby(
+        records_sorted,
+        key=lambda x: x["_CLIENT_KEY"]
+    ):
+        for item in items:
+            grouped_data.append(item)
 
-        return df
+    # Remove helper column
+    for item in grouped_data:
+        del item["_CLIENT_KEY"]
+
+    return pd.DataFrame(grouped_data)
+    
+
+
+
+
+STOPWORDS = {
+    "supermercado",
+    "supermercados",
+    "mercado",
+    "mercados",
+    "ltda",
+    "lt",
+    "sa",
+    "s",
+    "comercio",
+    "industria",
+    "e",
+    "do",
+    "da",
+    "dos",
+    "das",
+    "super",
+}
+
+
+def normalize_client_name(name):
+    if not name:
+        return ""
+
+    # Remove accents
+    name = unicodedata.normalize("NFKD", name)
+    name = "".join(c for c in name if not unicodedata.combining(c))
+
+    # Lowercase
+    name = name.lower()
+
+    # Remove punctuation
+    name = re.sub(r"[^\w\s]", " ", name)
+
+    # Split words
+    words = name.split()
+
+    # Remove stopwords
+    filtered_words = [
+        word for word in words
+        if word not in STOPWORDS
+    ]
+
+    # If nothing remains, fallback to original cleaned name
+    if not filtered_words:
+        return name.strip()
+
+    # Use first relevant word as grouping key
+    return filtered_words[0]
     
 def adding_columns(dataframe, invoice, arrival):
     """

@@ -1,11 +1,11 @@
 const sectionFille = document.getElementById('sectionFille')
 const buttomNex = document.getElementById('btnNex')
 
-const invoiceInput = document.getElementById('inputinvoice') //faturamento
-const arrivalInput = document.getElementById('inputarrival') //chegada
+const trip_Input = document.getElementById('trip') //faturamento
 
-invoiceInput.style.display = 'none'
-arrivalInput.style.display = 'none'
+
+trip_Input.style.display = 'none'
+
 
 
 buttomNex.style.display ='none';
@@ -22,25 +22,16 @@ export async function hiddenSectionFilles() {
 }
 
 export async function hiddenInvoiceInput() {
-    invoiceInput.style.display ='none';
+    trip_Input.style.display ='none';
 }
 
-export async function hiddenArrivalInput() {
-    arrivalInput.style.display ='none';
-}
 
-export async function showInvoiceInput() {
-    invoiceInput.style.display = 'flex'
+export async function showTripInput() {
+    trip_Input.style.display = 'flex'
 }
 
 export async function hidenInvoiceInput() {
-    invoiceInput.style.display = 'none'
+    trip_Input.style.display = 'none'
 }
 
-export async function showArrivalInput() {
-    arrivalInput.style.display = 'flex'
-}
 
-export async function hidenArrivalInput() {
-    arrivalInput.style.display = 'none'
-}
