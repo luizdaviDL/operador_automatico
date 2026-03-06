@@ -31,7 +31,7 @@ def decodePDF(value, string, filename):
             return {
                 "finded": True,
                 "filename": filename,  # ← Nome do arquivo
-                "filepath": f"/caminho/completo/{filename}"  # ← Endereço
+                "data": value['data']
             }
         else:
             return {"finded": False}
