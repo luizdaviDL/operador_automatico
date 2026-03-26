@@ -1,5 +1,5 @@
 import { readPdf } from "../components/componets.js";
-
+import { showSuccessAlert, showErro } from "../js/visibilitys/visibility.js";
 
 
 export class ControllerJs{
@@ -18,5 +18,34 @@ export class ControllerJs{
         }
         const result = await window.pywebview.api.treating_data(listPdfsReader,tripInput);
         return result;
+    }
+
+    async NoteStartProcess(inputPfs, tripInput, typeSelected) {
+        const listPdfsReader = [];
+
+        if (inputPfs && inputPfs.files.length > 0) {
+            for (const file of inputPfs.files) {
+                const readingPdf = await readPdf(file);
+                listPdfsReader.push({
+                    data: readingPdf,
+                    name: file.name  // ← Adiciona o nome
+                });
+            }
+        }
+
+        if(typeSelected === "note"){
+            const result = await window.pywebview.api.shearch_by_note(listPdfsReader,tripInput);
+            if(result['finded']==false){
+                showErro();
+            }
+            showSuccessAlert();            
+        }
+
+        const result = await window.pywebview.api.shearch_by_tripNumer(listPdfsReader,tripInput);
+        if(result['finded']==false){
+            showErro();
+        }
+        showSuccessAlert();            
+
     }
 }

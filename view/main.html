@@ -4,49 +4,140 @@
     <meta charset="UTF-8">
      <link rel="stylesheet" href="./css/main.css">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NF-E PISO</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">   
 </head>
 <body>
     <nav class="navbar bg-body-tertiary" style="box-shadow: 5px 5px 15px rgba(0, 0, 0, 0.5)">
+        
+        <section style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+            
             <div class="container-fluid">
-                <button type="button" class="btn " data-bs-toggle="modal" data-bs-target="#exampleModal">
+                <button type="button" class="btn" data-bs-toggle="modal" data-bs-target="#exampleModal">
                     <div style="display: flex; gap: 1rem;">
-                        <img src="./icons/nota.png" alt="Logo" width="30" height="24" class="d-inline-block align-text-top">
-                        Estoque
+                        <img src="./icons/nota.png" width="30" height="24" style="box-shadow: 2px 2px 2px rgba(0,0,0,0.1)">
+                        X-9
                     </div>                                            
                 </button>              
             </div>
+
+            <img src="./images/refresh.png"
+                style="width: 2rem; height: 2rem; margin-right: 1rem; cursor: pointer;
+                 box-shadow: 2px 2px 2px rgba(0,0,0,0.4);"
+                id="refreshPage"
+                alt="Refresh">
+                
+        </section>
     </nav>
 
-
-    <section style="display: flex; flex-direction: column; gap: 1rem; margin-top: 8rem" id="sectionFille">
-        <div style="display: flex; justify-content:center">
-            <label for="exampleInputPassword1" style="margin-right: 1rem;">Selecione as Guias</label>
+    <div style="display: none; justify-content: center; margin-top: 1rem;" id="loading">
+        <div class="alert alert-primary" role="alert" style="width: 20rem; text-align: center;">
+            Processando dados...
         </div>
-        
-        <div class="input" style="position: relative;  display: flex; justify-content: center; " id="inputCamp">
-            <input type="file" id="fileInput" multiple style="opacity: 0; position: absolute; width: 100%; height: 100%; cursor: pointer;">
-            <button style="margin-bottom: 1rem; box-shadow: 5px 5px 15px rgba(92, 91, 91, 0.5);" type="button" class="btn btn-dark" id="uploadButton" >Buscar Arquivo</button>
+    </div>
+
+    <div style="display: none; justify-content: center; margin-top: 1rem;" id="erro">
+        <div class="alert alert-danger" role="alert" style="width: 20rem; text-align: center;">
+            Erro, valor de entrada inválido!
+        </div>
+    </div>
+
+    <div style="display: none; justify-content: center; margin-top: 1rem;" id="erroProcess">
+        <div class="alert alert-danger" role="alert" style="width: 20rem; text-align: center;">
+            Erro durante operação
+        </div>
+    </div>
+
+        <div style="display: none; justify-content: center; margin-top: 1rem;" id="successProcess">
+        <div class="alert alert-success" role="alert" style="width: 20rem; text-align: center;">
+            Operação foi realizada com sucesso!
+        </div>
+    </div>
+
+
+    <!------------------------------>
+
+    <section id="options" style="display: flex; justify-content:center; margin-top:2rem">
+        <select id="searchType" class="form-select" style="width: auto; ">
+            <option disabled selected>Buscar por: </option>
+            <option value="guia">Guia</option>
+            <option value="nota_fiscal">Nota Fiscal</option>
+        </select>
+    </section>
+    
+    <section  id="guide"  style="display: none; flex-direction: column; gap: 1rem; margin-top: 2rem">
+
+        <div  id="sectionFille">
+            <div style="display: flex; justify-content:center; ">
+                <label for="exampleInputPassword1" style="margin-right: 1rem;margin-top:2rem">Selecione as Guias</label>
+            </div>
+            
+            <div class="input" style="position: relative;  display: flex; justify-content: center; " id="inputCamp; ">
+                <input type="file" id="fileInput" multiple style="opacity: 0; position: absolute; width: 100%; height: 100%; cursor: pointer;">
+                <button style="margin-bottom: 1rem; box-shadow: 5px 5px 15px rgba(92, 91, 91, 0.5);" type="button" class="btn btn-dark" id="uploadButton" >Buscar Arquivo</button>
+            </div>
+
+        </div>
+
+        <div class="form-group" id="trip" style="display: none; justify-content: center; margin-top: 4rem">
+            <label for="exampleInputPassword1" style="margin-right: 1rem;">Digite o número de embarque</label>
+            <input type="text" class="form-control" id="tripValue" placeholder="ex: 02/02/2026" style="width: 10rem;">
+        </div>                
+    </section>
+
+    <!------------------------------------------->
+
+    <section  id="noteSection"  style="display: none; flex-direction: column; gap: 1rem; margin-top: 1rem">
+
+        <div  id="selectNoteFilles">
+            <div style="display: flex; justify-content:center; ">
+                <label for="exampleInputPassword1" style="margin-right: 1rem;margin-top:2rem">Selecione as Notas</label>
+            </div>
+            
+            <div class="input" style="position: relative;  display: flex; justify-content: center; " id="inputCamp; ">
+                <input type="file" id="fileInputNote" multiple style="opacity: 0; position: absolute; width: 100%; height: 100%; cursor: pointer;">
+                <button style="margin-bottom: 1rem; box-shadow: 5px 5px 15px rgba(92, 91, 91, 0.5);" type="button" class="btn btn-dark" id="uploadButton" >Buscar Arquivo</button>
+            </div>
+
+        </div>
+
+        <div id="filter_note_camp" 
+            style="
+                display: none; 
+                flex-direction: column; 
+                align-items: center; 
+                margin-top:1rem;
+                gap: 1rem;
+            ">
+            <section >
+                <select id="filterNoteType" class="form-select" style="width: auto; ">
+                    <option disabled selected>Filtrar por </option>
+                    <option value="note">Número Nota</option>
+                    <option value="tripNumer">Número Embarque</option>
+                </select>
+            </section>
+
+            <div class="form-group" id="trip" style=" justify-content: center; margin-top: 1rem">
+                <label for="exampleInputPassword1" style="margin-right: 1rem;">Digite o número:</label>
+                <input type="text" class="form-control" id="inputNoteSection" placeholder="ex: 78587 ou 5021547" style="width: 12rem;">
+            </div>
+        </div>
+
+        <div id="btnNexToNote" style="display: none; justify-content: center; margin-top:1rem; ">
+            <button style="width: 7rem ;height: 2rem; padding: 0; font-size: 0.9rem; line-height: 1.5rem; box-shadow: 5px 5px 15px rgba(92, 91, 91, 0.5)" id="nexBtn" type="button" class="btn btn-success" >Proseguir</button>
         </div>
 
     </section>
 
-    <div class="form-group" id="trip" style="display: none; justify-content: center; margin-top: 4rem">
-        <label for="exampleInputPassword1" style="margin-right: 1rem;">Digite o número de embarque</label>
-        <input type="text" class="form-control" id="tripValue" placeholder="ex: 02/02/2026" style="width: 10rem;">
-    </div>
 
-    
-    <div id="btnNex" style="display: none; justify-content: center; margin-top:3rem; ">
-        <button style="width: 7rem ;height: 2rem; padding: 0; font-size: 0.9rem; line-height: 1.5rem; box-shadow: 5px 5px 15px rgba(92, 91, 91, 0.5)" id="nexBtn" type="button" class="btn btn-success" >Proseguir</button>
-    </div>
 
 
     <script type="module" src="./js/main.js"></script>
+    <script type="module" src="./js/visibilitys/clearValues.js"></script>
+    <script type="module" src="./js/visibilitys/note_visibilu.js"></script>
     <script type="module" src="./js/visibilitys/visibility.js"></script>
     <script type="module" src="./components/componets.js"></script>
     <script type="module" src="./controller/controller.js"></script>
-
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js" integrity="sha384-I7E8VVD/ismYTF4hNIPjVp/Zjvgyol6VFvRkX/vR+Vc4jQkC+hVqc2pM8ODewa9r" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.min.js" integrity="sha384-G/EV+4j2dNv+tEPo3++6LCgdCROaejBqfUeNjuKAiuXbjrxilcCdDz6ZAVfHWe1Y" crossorigin="anonymous"></script>
 </body>
 </html>

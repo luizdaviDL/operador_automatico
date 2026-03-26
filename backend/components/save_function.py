@@ -1,7 +1,9 @@
 import pandas as pd
 import tkinter as tk
 from tkinter import filedialog
-
+import base64
+from tkinter import Tk, filedialog
+import shutil
 
 def save_dataframe_to_excel(dataframe):
     """
@@ -33,3 +35,29 @@ def save_dataframe_to_excel(dataframe):
 
     print(f"File saved successfully at: {file_path}")
     return file_path
+
+
+def save_pdf(decoded_data):
+
+    if not decoded_data.get("finded"):
+        return
+
+    filename = decoded_data["filename"]
+    pdf_base64 = decoded_data["data"]
+
+    root = Tk()
+    root.withdraw()
+
+    save_path = filedialog.asksaveasfilename(
+        defaultextension=".pdf",
+        initialfile=filename,
+        filetypes=[("PDF files", "*.pdf")]
+    )
+
+    if not save_path:
+        return
+
+    pdf_bytes = base64.b64decode(pdf_base64)
+
+    with open(save_path, "wb") as f:
+        f.write(pdf_bytes)

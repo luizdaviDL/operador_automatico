@@ -6,6 +6,7 @@ import unicodedata
 from itertools import groupby
 
 
+
 # 🔥 Regex compilado uma única vez (mais rápido em grandes volumes)
 REGEX = {
     "Boarding": re.compile(r'Embarque\s+(\d+)')
@@ -21,13 +22,13 @@ def to_treatDecimal(valor):
     
     return valor
 
-def decodePDF(value, string, filename):
+def decodePDF(value, input, filename):
     try:
         pdf_data = base64.b64decode(value['data'])
         doc = fitz.open(stream=pdf_data, filetype="pdf")
         text = "\n".join(page.get_text() for page in doc)
 
-        if string in text:
+        if input in text:
             return {
                 "finded": True,
                 "filename": filename,  # ← Nome do arquivo
