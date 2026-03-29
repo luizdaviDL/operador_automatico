@@ -1,8 +1,24 @@
 import { readPdf } from "../components/componets.js";
-import { showSuccessAlert, showErro } from "../js/visibilitys/visibility.js";
+import { showSuccessAlert, showErro } from "../js/alerts/alerts.js";
 
 
 export class ControllerJs{
+
+    async NfeStartProcess(inputPfs, invoiceInput, arrivalInput) {
+        const listPdfsReader = [];
+
+        if (inputPfs && inputPfs.files.length > 0) {
+            for (const file of inputPfs.files) {
+                const readingPdf = await readPdf(file);
+                listPdfsReader.push(readingPdf);
+            }
+        }
+        const result = await window.pywebview.api.treating_nfe_piso(listPdfsReader,invoiceInput, arrivalInput);
+        if(result['finded']==false){
+            showErro();
+        }
+        showSuccessAlert();    
+    }
 
     async start(inputPfs, tripInput) {
         const listPdfsReader = [];
@@ -17,7 +33,10 @@ export class ControllerJs{
             }
         }
         const result = await window.pywebview.api.treating_data(listPdfsReader,tripInput);
-        return result;
+        if(result['finded']==false){
+            showErro();
+        }
+        showSuccessAlert();    
     }
 
     async NoteStartProcess(inputPfs, tripInput, typeSelected) {

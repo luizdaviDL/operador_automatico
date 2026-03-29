@@ -5,7 +5,19 @@ import pandas as pd
 import unicodedata
 from itertools import groupby
 
-
+REGEXNFE = {
+    "EMBARQUE": re.compile(r'NR EMB:\s*(\d+)'),
+    "VIAGEM": re.compile(r'Viagem NR\s*(\d+)'),
+    "NOTA FISCAL": re.compile(r'\n(\d+)-20'),
+    "COD CLIENTE": re.compile(r'Cod Cliente\s*(\d+)'),
+    "CLIENTE": re.compile(r'NOME/RAZÃO SOCIAL\s*(.+)'),
+    "ENDEREÇO": re.compile(r'ENDEREÇO\s*(.+)'),
+    "BAIRRO": re.compile(r'BAIRRO/DISTRITO\s*(.+)'),
+    "CIDADE": re.compile(r'MUNICÍPIO\s*(.+)'),
+    "Peso Bruto": re.compile(
+        r'PESO BRUTO[\s\S]*?(\d{1,3}(?:\.\d{3})*,\d+)\s*KG'
+    )
+}
 
 # 🔥 Regex compilado uma única vez (mais rápido em grandes volumes)
 REGEX = {
@@ -193,3 +205,33 @@ def adding_columns(dataframe, invoice, arrival):
 
     return dataframe
         
+def decodePDFToNfe(value):
+    try:
+        pdf_data = base64.b64decode(value)
+
+        # 🔥 Mais eficiente que usar BytesIO + read()
+        doc = fitz.open(stream=pdf_data, filetype="pdf")
+
+        # 🔥 join é O(n) (evita O(n²) do +=)
+        texto = "\n".join(page.get_text() for page in doc)
+
+        dados = {}
+
+        for campo, pattern in REGEXNFE.items():
+            match = pattern.search(texto)
+
+            if match:
+                valor = match.group(1).strip()
+
+                # 🔥 Ajusta apenas o Peso Bruto
+                if campo == "Peso Bruto":
+                    valor = to_treatDecimal(valor)
+
+                dados[campo] = valor
+            else:
+                dados[campo] = ""
+
+        return dados
+
+    except Exception as e:
+        return {"erro": str(e)}

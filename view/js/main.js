@@ -1,21 +1,23 @@
-import { showButtonNextToNote, hiddenSectionFilles,  showTripInput,showguideSection
-    ,showLoading,showErro
-} from './visibilitys/visibility.js'
 
-import {showNote,hiddenNotesFillesArea,showNoteFilterCamps} from './visibilitys/note_visibily.js'
+import {handle_note_process} from './note/noteJs.js'
+import {showNfe_section} from './nfe/visibilitys/nfeVisibility.js'
+import {showguideSection,hiddenSectionFilles,showTripInput} from './guide/guideVisibility.js'
+
+import {showNote,hiddenNotesFillesArea,showNoteFilterCamps} from './note/note_visibily.js'
 import { ControllerJs } from '../controller/controller.js'
 import {clearValues} from './visibilitys/clearValues.js'
-
+import {handle_guide_process} from './guide/guideJs.js'
+import { hiddenSectionFillesNfe} from './nfe/visibilitys/nfeVisibility.js'
+import {handle_nfe_process} from './nfe/nfeJs.js'
 
 const refreshPage = document.getElementById('refreshPage');
-const inputNoteSection = document.getElementById('inputNoteSection') //faturamento
-const arrivalInput = document.getElementById('inputArrivalValue') //chegada
 
-const buttomNex = document.getElementById('btnNex')
-const btnNexToNote = document.getElementById('btnNexToNote')
-//
-const inputPfs = document.getElementById('fileInput')
+const tripValue = document.getElementById('tripValue') //chegada
+
+
+const nfeInputsPdfs = document.getElementById('nfeInputsPdfs')
 const inputPfsNote = document.getElementById('fileInputNote')
+const filePdfsGuide = document.getElementById('filePdfsGuide')
 // Get the select element
 const selectElement = document.getElementById('searchType');
 const filterNoteType = document.getElementById('filterNoteType');
@@ -33,6 +35,11 @@ selectElement.addEventListener('change', function() {
     const selectedValue = this.value;  
     if (selectedValue === 'guia') {
         showguideSection();
+        filePdfsGuide.addEventListener('change', () => {
+            hiddenSectionFilles()
+            showTripInput()
+            handle_guide_process()
+        });
 
     } else if (selectedValue === 'nota_fiscal') {
         showNote();
@@ -42,65 +49,22 @@ selectElement.addEventListener('change', function() {
             showNoteFilterCamps()
             filterNoteType.addEventListener('change', (event)=>{
                 filterNoteSection = event.target.value;
-                showButtonNextToNote()
+                handle_note_process(filterNoteSection)
             })
+        });
+    }else if (selectedValue === 'nf_e') {
+        showNfe_section();
+
+        nfeInputsPdfs.addEventListener('change', () => {
+            hiddenSectionFillesNfe()
+            handle_nfe_process()
+            
         });
     }
 });
 
 
-btnNexToNote.addEventListener('click', () => {
-    const value_input = inputNoteSection.value;
-
-    if (value_input === "" || isNaN(value_input)) {
-        showErro();
-        return;
-    }
-    showLoading();
-    handle_controller_Note()
-});
 
 
-inputPfs.addEventListener('change', () => {
-    hiddenSectionFilles()
-    handle_trip()
-})
-
-export function handle_trip() {
-    showTripInput();
-
-    tripInput.addEventListener('input', () => {
-        showButtonNext()
-    })
-}
-
-export async function handle_to_controller() {
-
-    const response = await new ControllerJs().start(inputPfs, tripInput.value);
-    if (response.finded) {
-        openBrowser(response.filepath);
-    }
-}
 
 
-export async function handle_controller_Note() {
-
-    const response = await new ControllerJs().NoteStartProcess(inputPfsNote, inputNoteSection.value,filterNoteSection);
-    if (response.finded) {
-        openBrowser(response.filepath);
-    }
-}
-
-buttomNex.addEventListener('click', ()=>{
-    handle_to_controller();   
-})
-
-function openBrowser(response) {
-    if (!response || !response.pdf) {
-        console.error('PDF não encontrado na resposta');
-        return;
-    }
-    
-    const caminho = response.pdf.replace(/\\/g, '/');
-    window.open('file:///' + caminho, '_blank');
-}

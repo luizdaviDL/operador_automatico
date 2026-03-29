@@ -1,16 +1,24 @@
-import {hiddenguideSection} from './visibility.js'
+import {hiddenguideSection} from '../guide/guideVisibility.js'
 
 const searchType = document.getElementById('searchType');
 const note = document.getElementById("noteSection");
 const notesFillesArea = document.getElementById("selectNoteFilles")
 const noteFilterCamps = document.getElementById("filter_note_camp")
-
+const btnNexToNote = document.getElementById('btnNexToNote')
 
 // NOTE
 export async function showNote() {
     note.style.display = 'flex';
     hiddenSearchType() 
     hiddenguideSection()
+}
+
+export async function showButtonNextToNote() {
+    btnNexToNote.style.display = 'flex';
+}
+
+export async function hiddenButtonNextToNote() {
+    btnNexToNote.style.display = 'none';
 }
 
 
