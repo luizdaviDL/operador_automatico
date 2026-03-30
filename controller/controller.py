@@ -1,11 +1,35 @@
-from backend.components.components import decodePDF,decodePDFToNfe
+from backend.components.components import decodePDF,decodePDFToNfe,fitzDecode,extract_product
 from backend.components.save_function import save_pdf
 
 from backend.components.save_function import save_dataframe_to_excel
 from backend.components.components import group_by_client, adding_columns
+import pandas as pd
 
 
 class Controller:
+    
+    def shearch_by_guide(self, inputPdfs, products):
+        text = fitzDecode(inputPdfs)
+        df = extract_product(text)
+        # 🔹 garante que a coluna Código é string
+        df['Código'] = df['Código'].astype(str).str.strip()
+
+        user_productsInpt = [p.strip() for p in products.split('\n') if p.strip()]
+
+        df_filter = df[df['Código'].isin(user_productsInpt)]
+
+        lotes = df_filter['Lote'].tolist()
+        
+        # 🔹 adiciona ano (ex: 2026)
+        lotes_com_ano = [f"{data}/2026" for data in lotes]
+
+        # 🔹 converte para datetime
+        df = pd.DataFrame({
+            'Lote': pd.to_datetime(lotes_com_ano, format='%d/%m/%Y')
+        })
+
+        # 🔹 salva no Excel
+        save_dataframe_to_excel(df)
     
     def treating_nfe_piso(self, inputPdfs, invoiceInput, arrivalInput):
         """

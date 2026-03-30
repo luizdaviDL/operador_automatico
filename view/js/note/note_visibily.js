@@ -1,6 +1,6 @@
 import {hiddenguideSection} from '../guide/guideVisibility.js'
 
-const searchType = document.getElementById('searchType');
+const searchType = document.getElementById('searchTypeSection');
 const note = document.getElementById("noteSection");
 const notesFillesArea = document.getElementById("selectNoteFilles")
 const noteFilterCamps = document.getElementById("filter_note_camp")
@@ -23,6 +23,7 @@ export async function hiddenButtonNextToNote() {
 
 
 export async function hiddenSearchType() {
+    searchType.classList.remove('d-flex');
     searchType.style.display = 'none';
 }
 

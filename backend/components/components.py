@@ -34,11 +34,19 @@ def to_treatDecimal(valor):
     
     return valor
 
-def decodePDF(value, input, filename):
+def fitzDecode(value):
     try:
         pdf_data = base64.b64decode(value['data'])
         doc = fitz.open(stream=pdf_data, filetype="pdf")
         text = "\n".join(page.get_text() for page in doc)
+        return text
+    except Exception as e:
+        return {"erro": str(e)}
+
+def decodePDF(value, input, filename):
+    try:
+        
+        text = fitzDecode(value)
 
         if input in text:
             return {
@@ -235,3 +243,50 @@ def decodePDFToNfe(value):
 
     except Exception as e:
         return {"erro": str(e)}
+    
+
+
+def extract_product(text):
+
+    if isinstance(text, str):
+        lines = text.split('\n')
+
+    dataRes = []
+    i = 0
+
+    while i < len(lines):
+
+        # 🔹 acha início de tabela
+        if lines[i].strip() == 'Ord':
+            i += 9  # pula cabeçalho
+
+            while i + 5 < len(lines):
+
+                ord_ = lines[i].strip()
+
+                # 🔥 se não for número, NÃO PARA — só pula
+                if not ord_.isdigit():
+                    i += 1
+                    continue
+
+                codigo = lines[i+1].strip()
+                descricao = lines[i+2].strip()
+                pal = lines[i+3].strip()
+                lote = lines[i+4].strip()
+                caix = lines[i+5].strip()
+
+                dataRes.append({
+                    "Ord": ord_,
+                    "Código": codigo,
+                    "Descrição": descricao,
+                    "Pal": pal,
+                    "Lote": lote,
+                    "Caix": caix
+                })
+
+                i += 6  # próximo produto
+
+        else:
+            i += 1
+
+    return pd.DataFrame(dataRes)

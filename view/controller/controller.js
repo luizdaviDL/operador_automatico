@@ -4,6 +4,11 @@ import { showSuccessAlert, showErro } from "../js/alerts/alerts.js";
 
 export class ControllerJs{
 
+    async SearchByGuideProcess(pdf, filePdfForFilterByGuide) {
+        const readingPdf = await readPdf(pdf[0]);
+        const result = await window.pywebview.api.shearch_by_guide(readingPdf, filePdfForFilterByGuide);
+    }
+
     async NfeStartProcess(inputPfs, invoiceInput, arrivalInput) {
         const listPdfsReader = [];
 
